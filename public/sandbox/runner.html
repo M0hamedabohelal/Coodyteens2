@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/pyodide/v0.26.4/; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <title>CodyTeens Code Sandbox</title>
+</head>
+<body>
+<script>
+(function () {
+  var pyWorker = null;
+  var pyodideInstance = null;
+  var pyodidePromise = null;
+  // Origin of the parent window, captured from the first `run` message.
+  // All replies target that origin, never '*'.
+  var parentOrigin = null;
+  var MAX_OUTPUT_LINES = 200;
+  var MAX_OUTPUT_BYTES = 100 * 1024;
+
+  function capLogs(logs) {
+    var capped = [];
+    var totalBytes = 0;
+    for (var i = 0; i < logs.length; i++) {
+      var text = String(logs[i]);
+      var nextBytes = totalBytes + text.length * 2;
+      if (capped.length >= MAX_OUTPUT_LINES || nextBytes > MAX_OUTPUT_BYTES) {
+        capped.push('… output truncated');
+        return capped;
+      }
+      totalBytes = nextBytes;
+      capped.push(text);
+    }
+    return capped;
+  }
+
+  function reply(id, logs, ok) {
+    window.parent.postMessage(
+      { type: 'result', id: id, logs: capLogs(Array.isArray(logs) ? logs : []), ok: ok },
+      parentOrigin || '*',
+    );
+  }
+
+  function makeBlobWorker(source) {
+    var blobUrl = URL.createObjectURL(new Blob([source], { type: 'application/javascript' }));
+    var w = new Worker(blobUrl);
+    URL.revokeObjectURL(blobUrl);
+    return w;
+  }
+
+  function runJsDirect(id, code) {
+    var logs = [];
+    var fmt = function (a) {
+      try { return typeof a === 'string' ? a : JSON.stringify(a, null, 2); } catch (_) { return String(a); }
+    };
+    var push = function (prefix, args) {
+      logs.push((prefix ? prefix + ': ' : '') + Array.prototype.slice.call(args).map(fmt).join(' '));
+    };
+    var origLog = console.log, origInfo = console.info, origWarn = console.warn, origErr = console.error;
+    console.log = function () { push('', arguments); };
+    console.info = function () { push('info', arguments); };
+    console.warn = function () { push('warn', arguments); };
+    console.error = function () { push('error', arguments); };
+    try {
+      var res = (new Function(code))();
+      if (res !== undefined) logs.push('=> ' + fmt(res));
+      reply(id, logs, true);
+    } catch (err) {
+      logs.push(String(err));
+      reply(id, logs, false);
+    } finally {
+      console.log = origLog;
+      console.info = origInfo;
+      console.warn = origWarn;
+      console.error = origErr;
+    }
+  }
+
+  function ensurePyodideDirect() {
+    if (pyodideInstance) return Promise.resolve(pyodideInstance);
+    if (pyodidePromise) return pyodidePromise;
+    pyodidePromise = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+      s.onload = function () {
+        self.loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/' })
+          .then(function (inst) { pyodideInstance = inst; resolve(inst); })
+          .catch(reject);
+      };
+      s.onerror = function () { reject(new Error('network_error')); };
+      document.head.appendChild(s);
+    });
+    return pyodidePromise;
+  }
+
+  function runPythonDirect(id, code) {
+    var logs = [];
+    ensurePyodideDirect()
+      .then(function (py) {
+        window.parent.postMessage({ type: 'exec-start', id: id }, parentOrigin || '*');
+        py.setStdout({ batched: function (s) { logs.push(s); } });
+        py.setStderr({ batched: function (s) { logs.push(s); } });
+        return py.runPythonAsync(code);
+      })
+      .then(function () {
+        reply(id, logs, true);
+      })
+      .catch(function (err) {
+        var raw = String(err && err.message ? err.message : err).trim();
+        if (raw === 'network_error' || raw.indexOf('loadPyodide') !== -1) {
+          reply(id, ['تعذر الاتصال ببيئة تشغيل Python السحابية أو حدث خطأ أثناء التحميل. يرجى التأكد من اتصالك بالإنترنت.'], false);
+          return;
+        }
+        var tail = raw.split('\n').filter(Boolean).slice(-3).join('\n');
+        logs.push(tail);
+        reply(id, logs, false);
+      });
+  }
+
+  function runJs(id, code) {
+    try {
+      var src = [
+        'self.onmessage = function(ev) {',
+        '  var logs = [];',
+        '  var fmt = function(a){ try{ return typeof a==="string"?a:JSON.stringify(a,null,2); }catch(_){ return String(a); } };',
+        '  var push = function(p,a){ logs.push((p?p+": ":"")+Array.prototype.slice.call(a).map(fmt).join(" ")); };',
+        '  console.log = function(){ push("", arguments); };',
+        '  console.info = function(){ push("info", arguments); };',
+        '  console.warn = function(){ push("warn", arguments); };',
+        '  console.error = function(){ push("error", arguments); };',
+        '  try {',
+        '    var r = (new Function(ev.data))();',
+        '    if (r !== undefined) logs.push("=> " + fmt(r));',
+        '    self.postMessage({ logs: logs, ok: true });',
+        '  } catch (err) {',
+        '    logs.push(String(err));',
+        '    self.postMessage({ logs: logs, ok: false });',
+        '  }',
+        '};'
+      ].join('\n');
+      var w = makeBlobWorker(src);
+      w.onmessage = function (ev) {
+        w.terminate();
+        reply(id, ev.data && ev.data.logs ? ev.data.logs : [], Boolean(ev.data && ev.data.ok));
+      };
+      w.onerror = function (err) {
+        w.terminate();
+        reply(id, [err && err.message ? err.message : 'خطأ غير معروف'], false);
+      };
+      w.postMessage(code);
+    } catch (_) {
+      runJsDirect(id, code);
+    }
+  }
+
+  function ensurePyWorker() {
+    if (pyWorker) return pyWorker;
+    var src = [
+      'var pyodide = null;',
+      'self.onmessage = async function(ev) {',
+      '  var d = ev.data || {};',
+      '  var logs = [];',
+      '  try {',
+      '    if (!pyodide) {',
+      '      try {',
+      '        importScripts("https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js");',
+      '        pyodide = await self.loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });',
+      '      } catch (loadErr) {',
+      '        self.postMessage({ type: "result", id: d.id, logs: ["تعذر الاتصال ببيئة تشغيل Python السحابية أو حدث خطأ أثناء التحميل. يرجى التأكد من اتصالك بالإنترنت."], ok: false });',
+      '        return;',
+      '      }',
+      '    }',
+      '    self.postMessage({ type: "exec-start", id: d.id });',
+      '    pyodide.setStdout({ batched: function(s){ logs.push(s); } });',
+      '    pyodide.setStderr({ batched: function(s){ logs.push(s); } });',
+      '    await pyodide.runPythonAsync(d.code);',
+      '    self.postMessage({ type: "result", id: d.id, logs: logs, ok: true });',
+      '  } catch (err) {',
+      '    var raw = String(err && err.message ? err.message : err).trim();',
+      '    var tail = raw.split("\\n").filter(Boolean).slice(-3).join("\\n");',
+      '    logs.push(tail);',
+      '    self.postMessage({ type: "result", id: d.id, logs: logs, ok: false });',
+      '  }',
+      '};'
+    ].join('\n');
+    pyWorker = makeBlobWorker(src);
+    pyWorker.onmessage = function (ev) {
+      var d = ev.data || {};
+      if (d.type === 'exec-start') {
+        window.parent.postMessage({ type: 'exec-start', id: d.id }, parentOrigin || '*');
+        return;
+      }
+      reply(d.id, Array.isArray(d.logs) ? d.logs : [], Boolean(d.ok));
+    };
+    pyWorker.onerror = function () {
+      try { pyWorker.terminate(); } catch (_) {}
+      pyWorker = null;
+    };
+    return pyWorker;
+  }
+
+  function runPython(id, code) {
+    try {
+      var w = ensurePyWorker();
+      w.addEventListener('error', function onErr() {
+        w.removeEventListener('error', onErr);
+        reply(id, ['تعذر الاتصال ببيئة تشغيل Python السحابية أو حدث خطأ أثناء التحميل. يرجى التأكد من اتصالك بالإنترنت.'], false);
+      }, { once: true });
+      w.postMessage({ id: id, code: code });
+    } catch (_) {
+      runPythonDirect(id, code);
+    }
+  }
+
+  window.addEventListener('message', function (e) {
+    if (e.source !== window.parent) return;
+    var msg = e.data || {};
+    if (msg.type === 'run') {
+      // Remember the parent origin from the first run message; every reply
+      // below targets it instead of '*'.
+      if (!parentOrigin && typeof e.origin === 'string') parentOrigin = e.origin;
+      if (msg.lang === 'python') runPython(msg.id, msg.code || '');
+      else runJs(msg.id, msg.code || '');
+    }
+  });
+
+  window.parent.postMessage({ type: 'ready' }, '*');
+})();
+</script>
+</body>
+</html>

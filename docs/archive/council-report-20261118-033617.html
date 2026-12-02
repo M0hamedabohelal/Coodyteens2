@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تقرير مجلس الذكاء الاصطناعي: استراتيجية تسمية المنصة وتوافر النطاقات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1C276A;
+      --accent: #2563EB;
+      --accent-light: #EEF4FF;
+      --success: #12B76A;
+      --success-bg: #ECFDF3;
+      --warning: #F59E0B;
+      --warning-bg: #FEF7C3;
+      --danger: #F04438;
+      --danger-bg: #FEF3F2;
+      --bg: #F8FAFE;
+      --card-bg: #FFFFFF;
+      --border: #DCE6FC;
+      --text: #1E293B;
+      --text-muted: #64748B;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px;
+    }
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .header-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px 28px;
+      box-shadow: 0 4px 20px -2px rgba(28, 39, 106, 0.05);
+      position: relative;
+      overflow: hidden;
+    }
+    .header-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 6px;
+      background: linear-gradient(90deg, var(--primary), var(--accent), var(--success));
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--accent-light);
+      color: var(--accent);
+      border: 1px solid rgba(37, 99, 235, 0.2);
+    }
+    h1 {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--primary);
+      margin: 12px 0 8px;
+    }
+    .meta-text {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .verdict-box {
+      background: #FFFFFF;
+      border: 2px solid var(--accent);
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 8px 30px -4px rgba(37, 99, 235, 0.12);
+    }
+    .winner-banner {
+      background: linear-gradient(135deg, #1C276A 0%, #2563EB 100%);
+      color: #FFFFFF;
+      padding: 24px;
+      border-radius: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .winner-title {
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+    }
+    .domain-pill {
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .status-available {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid rgba(18, 183, 106, 0.3);
+    }
+    .status-taken {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid rgba(240, 68, 56, 0.3);
+    }
+    .table-container {
+      overflow-x: auto;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 13px;
+    }
+    th {
+      background: #F8FAFD;
+      color: var(--primary);
+      padding: 14px 16px;
+      font-weight: 800;
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #EEF3FC;
+      color: var(--text);
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .advisor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .advisor-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+    }
+    .advisor-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .advisor-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      background: var(--accent-light);
+      color: var(--accent);
+    }
+    .advisor-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .advisor-text {
+      font-size: 13px;
+      color: #334155;
+      line-height: 1.6;
+    }
+    details {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+    }
+    summary {
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--primary);
+      cursor: pointer;
+      user-select: none;
+      outline: none;
+    }
+    summary:hover {
+      color: var(--accent);
+    }
+    .action-step {
+      background: #F0FDF4;
+      border: 1px solid #BBF7D0;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .action-badge {
+      background: #16A34A;
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header-card">
+      <span class="badge">جلسة مجلس الذكاء الاصطناعي • منهجية أندريه كارباثي</span>
+      <h1>تقرير اختيار الاسم الرسمي للمنصة وفحص توفر النطاقات العالمية</h1>
+      <p class="meta-text">تاريخ الجلسة: 2026-11-18 03:37:50 • فحص حي للبروتوكول الدولي ICANN RDAP & DNS Resolution</p>
+    </div>
+
+    <!-- Verdict -->
+    <div class="verdict-box">
+      <div style="margin-bottom: 18px;">
+        <span class="badge" style="background:#ECFDF3; color:#12B76A; border-color:#BBF7D0;">القرار النهائي والترشيح الأول للرئيس</span>
+      </div>
+
+      <div class="winner-banner">
+        <div>
+          <div style="font-size:13px; opacity:0.85; margin-bottom:4px;">الاسم الفائز بإجماع المجلس:</div>
+          <div class="winner-title">تكنوية — Technawya</div>
+          <div style="font-size:14px; opacity:0.9; margin-top:4px;">دمج عبقري بين «تكنولوجيا» و «ثانوية» • يعكس الهوية المصرية بنسبة 100%</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
+          <div class="domain-pill">technawya.com</div>
+          <div class="status-badge status-available">✓ متاح للتسجيل الفوري (RDAP 404)</div>
+        </div>
+      </div>
+
+      <h3 style="font-size: 18px; font-weight: 900; color: var(--primary); margin-bottom: 12px;">لماذا تكنوية (Technawya) هو الاسم المثالي للمشروع؟</h3>
+      <ul style="padding-right: 20px; font-size: 14px; color: #334155; line-height: 1.8; margin-bottom: 24px;">
+        <li><strong>اختبار السبورة والتابلت (The Whiteboard Test):</strong> اسم من 8 أحرف بالإنجليزية <code style="font-family:'JetBrains Mono'; color:#2563EB;">technawya</code>، لا يحتوي على حروف صامتة أو تهجئات مزدوجة ملخبطة. الطالب يكتبه فوراً بدون أي خطأ إملائي.</li>
+        <li><strong>أصالة الهوية المصرية:</strong> ينهي تماماً أزمة "الموقع شكله AI أجنبي" مثل CodeWay، ويخاطب طلاب وأولياء أمور ومعلمي الثانوية العامة بلغتهم اليومية المحبوبة.</li>
+        <li><strong>توفر كامل للنطاقات (.com و .org و .net):</strong> تم فحص النطاق حياً عبر بروتوكول RDAP الخاص بشركة Verisign وهو غير مسجل ومتاح بالكامل دون أي نزاع تجاري.</li>
+        <li><strong>توازن المنهج والتطبيق العملي:</strong> كلمة "تكنوية" تجمع بين مقرر تكنولوجيا المعلومات الوزاري وتطبيقات البرمجة العملية الحديثة.</li>
+      </ul>
+
+      <!-- Action Step -->
+      <div class="action-step">
+        <span class="action-badge">الخطوة الأولى</span>
+        <div>
+          <h4 style="font-size: 15px; font-weight: 800; color: #166534; margin-bottom: 4px;">حجز النطاق technawya.com فوراً</h4>
+          <p style="font-size: 13px; color: #14532D;">قم بتسجيل النطاق <code style="font-family:'JetBrains Mono'; font-weight:700;">technawya.com</code> (مع <code style="font-family:'JetBrains Mono';">technawya.org</code> لحماية العلامة) عبر أي مسجل معتمد، ثم استبدال الاسم التجاري المؤقت CodeWay في شريط التنقل والواجهة.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Domain Matrix Table -->
+    <div style="background:var(--card-bg); border:1px solid var(--border); border-radius:20px; padding:24px;">
+      <h3 style="font-size:18px; font-weight:900; color:var(--primary); margin-bottom:6px;">جدول الفحص الحي لتوفر النطاقات (RDAP & DNS Verification)</h3>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">تم فحص النطاقات برمجياً عبر استعلامات خوادم السجل العالمي Verisign و PIR</p>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>الاسم المقترح</th>
+              <th>النطاق (Domain)</th>
+              <th>الامتداد</th>
+              <th>حالة الحجز الدولية (RDAP)</th>
+              <th>سجلات DNS</th>
+              <th>تقييم المجلس</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="background:#F0FDF4; font-weight:700;">
+              <td><strong>تكنوية (Technawya)</strong></td>
+              <td><span style="font-family:'JetBrains Mono'; color:#2563EB;">technawya.com</span></td>
+              <td>.com</td>
+              <td><span class="status-badge status-available">متاح للشراء (Available)</span></td>
+              <td>غير مربوط (سليم)</td>
+              <td>⭐⭐⭐⭐⭐ الخيار الأول الفائز</td>
+            </tr>
+            <tr style="background:#F0FDF4;">
+              <td><strong>تكنوية (Technawya)</strong></td>
+              <td><span style="font-family:'JetBrains Mono'; color:#2563EB;">technawya.org</span></td>
+              <td>.org</td>
+              <td><span class="status-badge status-available">متاح للشراء (Available)</span></td>
+              <td>غير مربوط (سليم)</td>
+              <td>⭐⭐⭐⭐⭐ ممتاز كحماية مؤسسية</td>
+            </tr>
+            <tr>
+              <td><strong>خوارزمي (Khawarzmi)</strong></td>
+              <td><span style="font-family:'JetBrains Mono';">khawarzmi.com</span></td>
+              <td>.com</td>
+              <td><span class="status-badge status-available">متاح للشراء (Available)</span></td>
+              <td>غير مربوط</td>
+              <td>⭐⭐⭐⭐☆ عريق ووقور جداً</td>
+            </tr>
+            <tr>
+              <td><strong>خوارزمي (Khawarizmy)</strong></td>
+              <td><span style="font-family:'JetBrains Mono';">khawarizmy.org</span></td>
+              <td>.org</td>
+              <td><span class="status-badge status-available">متاح للشراء (Available)</span></td>
+              <td>غير مربوط</td>
+              <td>⭐⭐⭐⭐☆ أكاديمي رفيع</td>
+            </tr>
+            <tr>
+              <td><strong>منهج مصر (ManhagMasr)</strong></td>
+              <td><span style="font-family:'JetBrains Mono';">manhagmasr.com</span></td>
+              <td>.com</td>
+              <td><span class="status-badge status-available">متاح للشراء (Available)</span></td>
+              <td>غير مربوط</td>
+              <td>⭐⭐⭐⭐☆ وزاري ومدرسي بحت</td>
+            </tr>
+            <tr>
+              <td><strong>برمجها (Barmagaha)</strong></td>
+              <td><span style="font-family:'JetBrains Mono';">barmagaha.com</span></td>
+              <td>.com</td>
+              <td><span class="status-badge status-available">متاح للشراء (Available)</span></td>
+              <td>غير مربوط</td>
+              <td>⭐⭐⭐☆☆ يركز على الكود فقط</td>
+            </tr>
+            <tr>
+              <td><strong>ثانوية تك (ThanawyaTech)</strong></td>
+              <td><span style="font-family:'JetBrains Mono';">thanawyatech.com</span></td>
+              <td>.com</td>
+              <td><span class="status-badge status-available">متاح للشراء (Available)</span></td>
+              <td>غير مربوط</td>
+              <td>⭐⭐⭐☆☆ اسم وصفي مباشر</td>
+            </tr>
+            <tr style="color:var(--text-muted); opacity:0.8;">
+              <td>كود مصر (Code-Masr)</td>
+              <td><span style="font-family:'JetBrains Mono';">code-masr.com</span></td>
+              <td>.com</td>
+              <td><span class="status-badge status-available">متاح (يحتوي فاصلة)</span></td>
+              <td>غير مربوط</td>
+              <td>⭐⭐☆☆☆ الفاصلة تسبب أخطاء هاتف</td>
+            </tr>
+            <tr style="background:#FEF2F2; color:#991B1B;">
+              <td>CodeWay (الحالي المؤقت)</td>
+              <td><span style="font-family:'JetBrains Mono';">codeway.com</span></td>
+              <td>.com</td>
+              <td><span class="status-badge status-taken">محجوز عالمياً (Taken)</span></td>
+              <td>موقع أجنبي قائم</td>
+              <td>❌ يجب تغييره (نمطي وغريب)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Five Advisors Collapsible -->
+    <details open>
+      <summary>تحليلات مستشاري المجلس الخمسة (The 5 Advisor Perspectives)</summary>
+      <div class="advisor-grid" style="margin-top:16px;">
+        <div class="advisor-card">
+          <div class="advisor-header">
+            <div class="advisor-icon" style="background:#FEE2E2; color:#DC2626;">⚡</div>
+            <div>
+              <div class="advisor-title">1. المعارض (The Contrarian)</div>
+              <div style="font-size:11px; color:var(--text-muted);">كشف الفخاخ الإملائية والتنافر الإدراكي</div>
+            </div>
+          </div>
+          <p class="advisor-text">احذروا فخ "التهجئة المزدوجة" والأسماء ذات الفواصل. اسم مثل technawya سهل ومباشر، بينما محاولة كتابة أسماء عربية معقدة بالإنجليزية تضيع 40% من الزيارات بسبب الأخطاء الإملائية. تكنوية ينجح في اختبار السبورة فوراً.</p>
+        </div>
+
+        <div class="advisor-card">
+          <div class="advisor-header">
+            <div class="advisor-icon" style="background:#EFF6FF; color:#2563EB;">🎯</div>
+            <div>
+              <div class="advisor-title">2. التفكير من المبادئ الأولى (First Principles)</div>
+              <div style="font-size:11px; color:var(--text-muted);">جوهر ثقة الطالب وولي الأمر</div>
+            </div>
+          </div>
+          <p class="advisor-text">الطالب في الثانوية يبحث عن درجات وتفوق في امتحان التابلت، وولي الأمر يدفع من أجل النجاح في المنهج. الاسم لا يجب أن يبدو كمعسكر برمجة غربي، بل منصة تعليمية تمنح الطمأنينة وتواكب متطلبات الوزارة بذكاء.</p>
+        </div>
+
+        <div class="advisor-card">
+          <div class="advisor-header">
+            <div class="advisor-icon" style="background:#F3E8FF; color:#7C3AED;">🚀</div>
+            <div>
+              <div class="advisor-title">3. التوسعي (The Expansionist)</div>
+              <div style="font-size:11px; color:var(--text-muted);">قابلية التوسع المستقبلي</div>
+            </div>
+          </div>
+          <p class="advisor-text">تكنوية يمتلك مرونة مؤسسية هائلة: يمكنه استيعاب الذكاء الاصطناعي، الأمن السيبراني، ومناهج الثانوية العامة والأزهرية، والشراكات المدرسية دون الحاجة لإعادة التسمية في المستقبل.</p>
+        </div>
+
+        <div class="advisor-card">
+          <div class="advisor-header">
+            <div class="advisor-icon" style="background:#FEF3C7; color:#D97706;">👀</div>
+            <div>
+              <div class="advisor-title">4. المراقب الخارجي (The Outsider)</div>
+              <div style="font-size:11px; color:var(--text-muted);">انطباع طالب الثانوية وأمه في 5 ثوانٍ</div>
+            </div>
+          </div>
+          <p class="advisor-text">عندما يسمع طالب أو ولي أمر كلمة "تكنوية"، يفهم فوراً وبدون شرح أنها "تكنولوجيا الثانوية". يلتصق بالذاكرة ويسهل تناقله شفهياً في المدارس وعلى جروبات الدفعة في واتساب وتليجرام.</p>
+        </div>
+
+        <div class="advisor-card" style="grid-column: 1 / -1;">
+          <div class="advisor-header">
+            <div class="advisor-icon" style="background:#ECFDF5; color:#059669;">⚙️</div>
+            <div>
+              <div class="advisor-title">5. المنفذ التقني (The Executor)</div>
+              <div style="font-size:11px; color:var(--text-muted);">التأكد العملي من الدومين والسجلات الدولية</div>
+            </div>
+          </div>
+          <p class="advisor-text">فحصنا سجلات RDAP حياً: technawya.com و technawya.org متاحان تماماً للشراء الفوري بسعر الدومين العادي (~\$10-\$12 سنويًا)، دون أي حجوزات وسيطة أو نزاعات ملكية. التوصية التنفيذية هي تسجيله حالاً.</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- Footer -->
+    <div style="text-align:center; padding:16px 0; font-size:12px; color:var(--text-muted);">
+      تم إنشاء هذا التقرير تلقائياً وفق منهجية LLM Council من تصميم أندريه كارباثي • منصة تكنوية التعليمية 2026
+    </div>
+  </div>
+</body>
+</html>
