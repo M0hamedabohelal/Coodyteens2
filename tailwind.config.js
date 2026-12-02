@@ -1,0 +1,82 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  darkMode: 'class',
+  content: ['./src/**/*.{js,ts,jsx,tsx}'],
+  theme: {
+    extend: {
+      colors: {
+        bg: 'var(--bg)',
+        'bg-alt': 'var(--bg-alt)',
+        surface: 'var(--surface)',
+        ink: 'var(--ink)',
+        'ink-2': 'var(--ink-2)',
+        'ink-muted': 'var(--ink-muted)',
+        line: 'var(--line)',
+        primary: {
+          DEFAULT: 'var(--primary)',
+          hover: 'var(--primary-hover)',
+          soft: 'var(--primary-soft)',
+        },
+        accent: {
+          DEFAULT: 'var(--accent)',
+          soft: 'var(--accent-soft)',
+        },
+        gold: 'var(--gold)',
+        'gold-ink': 'var(--gold-ink)',
+        danger: 'var(--danger)',
+        success: 'var(--success)',
+        brand: {
+          primary: 'var(--primary)',
+          'primary-hover': 'var(--primary-hover)',
+          navy: 'var(--ink)',
+          surface: 'var(--surface)',
+          mainBg: 'var(--bg)',
+          secondaryBg: 'var(--bg-alt)',
+          border: 'var(--line)',
+          yellow: 'var(--gold)',
+          cyan: 'var(--primary)',
+          green: 'var(--success)',
+          purple: 'var(--accent)',
+          secondary: 'var(--primary-hover)',
+          accent: 'var(--accent)',
+        },
+        textPrimary: 'var(--ink)',
+        textSecondary: 'var(--ink-muted)',
+        textMuted: 'var(--ink-muted)',
+      },
+      fontFamily: {
+        title: ['var(--font-title)', 'Alexandria', 'sans-serif'],
+        heading: ['var(--font-title)', 'Alexandria', 'sans-serif'],
+        body: ['var(--font-body)', 'IBM Plex Sans Arabic', 'sans-serif'],
+        mono: ['var(--font-mono)', 'JetBrains Mono', 'monospace'],
+      },
+      borderRadius: {
+        field: '10px',
+        btn: '14px',
+        card: '24px',
+        panel: '20px',
+        hero: '28px',
+        media: '22px',
+        ambient: '36px',
+      },
+      boxShadow: {
+        '2xs': '0 1px 1px rgba(23,33,29,.03)',
+        xs: '0 1px 2px rgba(23,33,29,.05)',
+        soft: '0 1px 2px rgba(23,33,29,.04), 0 8px 24px -12px rgba(23,33,29,.12)',
+        'soft-lg': '0 2px 6px rgba(23,33,29,.06), 0 18px 36px -18px rgba(23,33,29,.16)',
+        'nile-1': '0 1px 2px rgba(23,33,29,.04), 0 8px 24px -12px rgba(23,33,29,.12)',
+        'nile-2': '0 2px 4px rgba(23,33,29,.05), 0 24px 48px -24px rgba(23,33,29,.18)',
+      },
+      keyframes: {
+        fadeIn: {
+          '0%': { opacity: '0', transform: 'translateY(4px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        'fade-in': 'fadeIn 0.25s ease-out both',
+      },
+    },
+  },
+  plugins: [],
+};
