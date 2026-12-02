@@ -1,0 +1,238 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg: #FAF6EF;
+    --bg-alt: #F3ECE0;
+    --surface: #FFFFFF;
+    --ink: #17211D;
+    --ink-2: #2E3B35;
+    --ink-muted: #5F6B64;
+    --line: #E5DED2;
+    --primary: #0E5E4E;
+    --primary-hover: #0B4C3F;
+    --primary-soft: #DDECE5;
+    --accent: #A84A2C;
+    --accent-soft: #F7E3D9;
+    --gold: #966208;
+    --gold-ink: #76500A;
+    --danger: #B4443A;
+    --success: #2F7D5C;
+  }
+
+  .dark {
+    --bg: #0B1411;
+    --bg-alt: #101C17;
+    --surface: #14211C;
+    --ink: #F2ECE1;
+    --ink-2: #D5DFDA;
+    --ink-muted: #A7B3AC;
+    --line: #24352D;
+    --primary: #5BB9A0;
+    --primary-hover: #4FA890;
+    --primary-soft: #12352B;
+    --accent: #E08A6A;
+    --accent-soft: #2D1B15;
+    --gold: #E5AF4A;
+    --gold-ink: #E5AF4A;
+    --danger: #D25C51;
+    --success: #3E9B73;
+  }
+
+  html {
+    font-family: var(--font-body), 'IBM Plex Sans Arabic', sans-serif;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-title), 'Alexandria', sans-serif;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--ink);
+    overflow-x: clip;
+    min-height: 100vh;
+  }
+
+  /* Custom subtle scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg-alt);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--line);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--primary);
+  }
+
+  /* Dark scrollbars for the code IDE panes — the light theme track glares inside the dark editor */
+  .ide-dark-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #2a3550 transparent;
+  }
+  .ide-dark-scroll::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .ide-dark-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .ide-dark-scroll::-webkit-scrollbar-thumb {
+    background: #2a3550;
+    border-radius: 9999px;
+  }
+  .ide-dark-scroll::-webkit-scrollbar-thumb:hover {
+    background: #3b4a63;
+  }
+  .ide-dark-scroll::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  /* Universal pointer cursor for clickable elements */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a,
+  summary,
+  select,
+  input[type="button"]:not(:disabled),
+  input[type="submit"]:not(:disabled),
+  input[type="reset"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"],
+  input[type="button"]:disabled,
+  input[type="submit"]:disabled {
+    cursor: not-allowed;
+  }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Eye-pleasing Hero & Micro Animations */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes floatReverse {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(9px);
+  }
+}
+
+@keyframes softPulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: floatReverse 6s ease-in-out infinite;
+}
+
+.animate-soft-pulse {
+  animation: softPulse 6s ease-in-out infinite;
+}
+
+@keyframes drift {
+  0%, 100% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  33% {
+    transform: translate(12px, -18px) rotate(2deg);
+  }
+  66% {
+    transform: translate(-10px, 10px) rotate(-2deg);
+  }
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.2;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.15);
+  }
+}
+
+.animate-drift {
+  animation: drift 9s ease-in-out infinite;
+}
+
+.animate-spin-slow {
+  animation: spinSlow 30s linear infinite;
+}
+
+.animate-twinkle {
+  animation: twinkle 4s ease-in-out infinite;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.25s ease-out both;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
